@@ -1,0 +1,123 @@
+<?php 
+include 'layout.php'; 
+
+// Proses Simpan Data ketika Tombol Simpan diklik
+if (isset($_POST['simpan'])) {
+    $no_meter        = mysqli_real_escape_string($koneksi, $_POST['no_meter']);
+    $nama_pelanggan  = mysqli_real_escape_string($koneksi, $_POST['nama_pelanggan']);
+    $alamat          = mysqli_real_escape_string($koneksi, $_POST['alamat']);
+    $no_hp           = mysqli_real_escape_string($koneksi, $_POST['no_hp']);
+    $tanggal_lapor   = mysqli_real_escape_string($koneksi, $_POST['tanggal_lapor']);
+    $jenis_kerusakan = mysqli_real_escape_string($koneksi, $_POST['jenis_kerusakan']);
+    $keterangan      = mysqli_real_escape_string($koneksi, $_POST['keterangan']);
+    $petugas         = mysqli_real_escape_string($koneksi, $_POST['petugas']);
+    $status          = mysqli_real_escape_string($koneksi, $_POST['status']);
+
+    // Proses Upload Foto Meter
+    $foto_name = $_FILES['foto_meter']['name'];
+    $foto_tmp  = $_FILES['foto_meter']['tmp_name'];
+    $foto_baru = ''; // Default jika tidak ada foto yang diunggah
+    
+    if ($foto_name != '') {
+        $ekstensi_valid = ['jpg', 'jpeg', 'png'];
+        $ekstensi = strtolower(pathinfo($foto_name, PATHINFO_EXTENSION));
+        
+        if (in_array($ekstensi, $ekstensi_valid)) {
+            $foto_baru = time() . '_' . $foto_name;
+            // Memindahkan file ke folder uploads
+            move_uploaded_file($foto_tmp, 'uploads/' . $foto_baru);
+        } else {
+            echo "<script>alert('Format gambar harus JPG, JPEG, atau PNG!');</script>";
+        }
+    }
+
+    // Query Simpan ke Database (Sesuaikan nama tabel & kolom database Anda)
+    $query = "INSERT INTO meter_rusak (no_meter, nama_pelanggan, alamat, no_hp, tanggal_lapor, jenis_kerusakan, keterangan, foto_meter, petugas, status) 
+              VALUES ('$no_meter', '$nama_pelanggan', '$alamat', '$no_hp', '$tanggal_lapor', '$jenis_kerusakan', '$keterangan', '$foto_baru', '$petugas', '$status')";
+    
+    if (mysqli_query($koneksi, $query)) {
+        echo "<script>alert('Data laporan kerusakan berhasil disimpan!'); window.location='meter_rusak.php';</script>";
+    } else {
+        echo "<script>alert('Gagal menyimpan data: " . mysqli_error($koneksi) . "');</script>";
+    }
+}
+?>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-dark m-0">Form Tambah Data Kerusakan</h3>
+    <a href="meter_rusak.php" class="btn btn-secondary btn-sm px-3 shadow-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Kembali
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm p-4 bg-white" style="border-radius: 15px;">
+    <form method="POST" action="" enctype="multipart/form-data" class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Nomor Meter</label>
+            <input type="text" name="no_meter" class="form-control" required placeholder="Masukkan nomor meter">
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Nama Pelanggan</label>
+            <input type="text" name="nama_pelanggan" class="form-control" required placeholder="Nama lengkap pelanggan">
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold text-secondary small">Alamat</label>
+            <textarea name="alamat" class="form-control" rows="2" required placeholder="Alamat lengkap rumah pelanggan"></textarea>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">No HP</label>
+            <input type="text" name="no_hp" class="form-control" placeholder="Contoh: 081234567890">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Tanggal Laporan</label>
+            <input type="date" name="tanggal_lapor" class="form-control" required value="<?= date('Y-m-d'); ?>">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Jenis Kerusakan</label>
+            <select name="jenis_kerusakan" class="form-select" required>
+                <option value="Meter Pecah">Meter Pecah</option>
+                <option value="Bocor">Bocor</option>
+                <option value="Buram / Berlumut">Buram / Berlumut</option>
+                <option value="Jarum Berhenti">Jarum Berhenti</option>
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Upload Foto Meter</label>
+            <input type="file" name="foto_meter" class="form-control">
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold text-secondary small">Keterangan Tambahan</label>
+            <textarea name="keterangan" class="form-control" rows="2" placeholder="Tulis rincian atau catatan kerusakan di sini..."></textarea>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Petugas Lapangan</label>
+            <input type="text" name="petugas" class="form-control" required placeholder="Nama petugas pemeriksa">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Status</label>
+            <select name="status" class="form-select" required>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Selesai">Selesai</option>
+            </select>
+        </div>
+
+        <div class="col-12 text-end mt-4">
+            <button type="reset" class="btn btn-light border px-4 me-2">Reset</button>
+            <button type="submit" name="simpan" class="btn btn-primary px-4" style="background: #0f4c81; border: none;">Simpan Data</button>
+        </div>
+    </form>
+</div>
+
+<?php 
+include 'footer.php'; 
+?>

@@ -1,0 +1,186 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (file_exists('koneksi.php')) {
+    include 'koneksi.php';
+}
+$current_page = basename($_SERVER['PHP_SELF']);
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUDAM Tirta Bina Labuhanbatu</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Pembungkus Utama Mengunci Layar Sempurna */
+        .page-wrapper {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* SIDEBAR DIKUNCI MATI (Tidak bergeser atau bergerak sedikit pun) */
+        #sidebar {
+            width: 280px !important;
+            min-width: 280px !important;
+            max-width: 280px !important;
+            background: linear-gradient(180deg, #1d6fa5 0%, #164673 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            flex-shrink: 0;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+            height: 155px; /* Mengunci tinggi header agar teks menu di bawahnya tidak bergeser */
+            box-sizing: border-box;
+        }
+
+        /* Menata Wadah Logo Agar Rapi Berdampingan */
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+            height: 50px;
+        }
+
+        /* Pengatur Ukuran Gambar Logo Sesuai File JPEG Asli */
+        .logo-container img {
+            height: 48px !important;
+            width: auto;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .sidebar-menu-wrapper {
+            flex-grow: 1;
+            padding: 20px 15px;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu-item {
+            color: rgba(255, 255, 255, 0.85) !important;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            font-size: 15px;
+            height: 48px;
+            box-sizing: border-box;
+            transition: background-color 0.1s ease;
+        }
+
+        .sidebar-menu-item:hover {
+            color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-menu-item.active-link {
+            color: #164673 !important; 
+            background-color: #ffffff !important; 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            font-weight: 500;
+        }
+
+        .sidebar-footer {
+            padding: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .btn-keluar {
+            background-color: #ffffff;
+            color: #dc3545 !important;
+            font-weight: 600;
+            border-radius: 8px;
+            text-align: center;
+            padding: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            height: 45px;
+        }
+
+        /* AREA KONTEN KANAN */
+        #main-content-area {
+            flex-grow: 1;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 35px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <img src="Logo Kabupaten.jpeg" alt="Logo Pemkab" height="48">
+                <img src="Logo PUDAM.jpeg" alt="Logo PUDAM" height="48">
+            </div>
+            <h6 class="fw-bold m-0 text-uppercase" style="font-size: 13px; letter-spacing: 0.5px;">PUDAM Tirta Bina</h6>
+            <small class="text-white-50 text-uppercase" style="font-size: 10px; letter-spacing: 0.5px;">Kab. Labuhanbatu</small>
+        </div>
+        
+        <div class="sidebar-menu-wrapper">
+            <a href="dashboard.php" class="sidebar-menu-item <?= ($current_page == 'dashboard.php') ? 'active-link' : ''; ?>">
+                <i class="fa-solid fa-chart-pie me-3" style="width: 20px; text-align: center;"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="meter_rusak.php" class="sidebar-menu-item <?= ($current_page == 'meter_rusak.php' || $current_page == 'tambah_meter_rusak.php') ? 'active-link' : ''; ?>">
+                <i class="fa-solid fa-faucet-drip me-3" style="width: 20px; text-align: center;"></i>
+                <span>Water Meter Rusak</span>
+            </a>
+            <a href="meter_hilang.php" class="sidebar-menu-item <?= ($current_page == 'meter_hilang.php' || $current_page == 'tambah_meter_hilang.php') ? 'active-link' : ''; ?>">
+                <i class="fa-solid fa-file-circle-xmark me-3" style="width: 20px; text-align: center;"></i>
+                <span>Water Meter Hilang</span>
+            </a>
+            <a href="laporan_rusak.php" class="sidebar-menu-item <?= ($current_page == 'laporan_rusak.php') ? 'active-link' : ''; ?>">
+                <i class="fa-solid fa-print me-3" style="width: 20px; text-align: center;"></i>
+                <span>Laporan Meter Rusak</span>
+            </a>
+            <a href="laporan_hilang.php" class="sidebar-menu-item <?= ($current_page == 'laporan_hilang.php') ? 'active-link' : ''; ?>">
+                <i class="fa-solid fa-file-pdf me-3" style="width: 20px; text-align: center;"></i>
+                <span>Laporan Meter Hilang</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-footer">
+            <a href="logout.php" class="btn-keluar" onclick="return confirm('Apakah Anda yakin ingin keluar?');">
+                <i class="fa-solid fa-power-off me-2"></i>
+                <span>Keluar</span>
+            </a>
+        </div>
+    </nav>
+
+    <div id="main-content-area">

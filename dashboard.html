@@ -1,0 +1,133 @@
+<?php 
+// Memanggil layout penutup pembungkus kiri
+include 'layout.php'; 
+
+if (!isset($koneksi)) {
+    echo "<div class='alert alert-danger rounded-3 shadow-sm'><i class='fa-solid fa-triangle-exclamation me-2'></i> Koneksi database tidak ditemukan.</div>";
+    exit;
+}
+
+// Ambil data statistik dari database
+$query_rusak = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM meter_rusak WHERE status = 'Menunggu' OR status = 'Diproses'");
+$total_rusak = $query_rusak ? mysqli_fetch_assoc($query_rusak)['total'] : 0;
+
+$query_hilang = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM meter_hilang WHERE status = 'Menunggu' OR status = 'Diproses'");
+$total_hilang = $query_hilang ? mysqli_fetch_assoc($query_hilang)['total'] : 0;
+
+$query_pelanggan = @mysqli_query($koneksi, "SELECT COUNT(*) as total FROM pelanggan");
+$total_pelanggan = 0;
+if ($query_pelanggan) {
+    $total_pelanggan = mysqli_fetch_assoc($query_pelanggan)['total'];
+} else {
+    $total_pelanggan = $total_rusak + $total_hilang; 
+}
+
+$query_wilayah = @mysqli_query($koneksi, "SELECT COUNT(DISTINCT wilayah) as total FROM pelanggan");
+$total_wilayah = $query_wilayah ? mysqli_fetch_assoc($query_wilayah)['total'] : 1;
+?>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-dark m-0">Dashboard Statistik</h3>
+        <p class="text-muted small m-0">Sistem Informasi Monitoring Water Meter PUDAM Tirta Bina Labuhanbatu</p>
+    </div>
+    
+    <div class="badge bg-white text-primary border px-3 py-2 rounded-3 shadow-sm">
+        <i class="fa-solid fa-calendar-days me-2"></i>
+        <?php 
+        date_default_timezone_set('Asia/Jakarta');
+        $bulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        echo date('d') . ' ' . $bulan[(int)date('m')] . ' ' . date('Y');
+        ?>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm text-white rounded-4" style="background: linear-gradient(135deg, #17a2b8, #007bff); min-height: 140px;">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <small class="text-uppercase fw-bold opacity-75" style="font-size: 11px;">Water Meter Rusak</small>
+                    <h1 class="fw-bold my-1 display-6"><?= $total_rusak; ?> <span class="fs-4 fw-normal">Unit</span></h1>
+                </div>
+                <div>
+                    <hr class="opacity-25 my-2">
+                    <a href="meter_rusak.php?status=Menunggu" class="text-white text-decoration-none small d-flex align-items-center justify-content-between">
+                        <span>Kelola Laporan Kerusakan</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm text-white rounded-4" style="background: linear-gradient(135deg, #dc3545, #bd2130); min-height: 140px;">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <small class="text-uppercase fw-bold opacity-75" style="font-size: 11px;">Water Meter Hilang</small>
+                    <h1 class="fw-bold my-1 display-6"><?= $total_hilang; ?> <span class="fs-4 fw-normal">Unit</span></h1>
+                </div>
+                <div>
+                    <hr class="opacity-25 my-2">
+                    <a href="meter_hilang.php?status=Menunggu" class="text-white text-decoration-none small d-flex align-items-center justify-content-between">
+                        <span>Kelola Laporan Kehilangan</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm text-white rounded-4" style="background: linear-gradient(135deg, #1f4068, #162447); min-height: 140px;">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <small class="text-uppercase fw-bold opacity-75" style="font-size: 11px;">Total Entri Pelanggan</small>
+                    <h1 class="fw-bold my-1 display-6"><?= $total_pelanggan; ?> <span class="fs-4 fw-normal">Data</span></h1>
+                </div>
+                <div>
+                    <hr class="opacity-25 my-2">
+                    <a href="meter_rusak.php" class="text-white text-decoration-none small d-flex align-items-center justify-content-between">
+                        <span>Lihat Semua Log Data</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm text-white rounded-4" style="background: linear-gradient(135deg, #0f4c81, #1d6fa5); min-height: 140px;">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <small class="text-uppercase fw-bold opacity-75" style="font-size: 11px;">Wilayah Distribusi Kerja</small>
+                    <h1 class="fw-bold my-1 display-6"><?= $total_wilayah; ?> <span class="fs-4 fw-normal">Wilayah</span></h1>
+                </div>
+                <div>
+                    <hr class="opacity-25 my-2">
+                    <span class="text-white small opacity-75">PUDAM Tirta Bina Labuhanbatu</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm bg-white rounded-4 p-4">
+    <div class="d-flex align-items-center mb-3">
+        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+            <i class="fa-solid fa-circle-info fs-5"></i>
+        </div>
+        <h5 class="fw-bold m-0 text-dark">Petunjuk Sistem</h5>
+    </div>
+    <p class="text-secondary m-0 text-start" style="line-height: 1.6; font-size: 0.95rem;">
+        Gunakan menu navigasi di bagian kiri layar untuk mengakses daftar detail data pelanggan, melakukan perubahan data, mengunggah berkas surat kehilangan fisik dari kepolisian, hingga melihat statistik riil pelanggan aktif. Setiap kali Anda menambahkan data baru melalui form input, angka ringkasan statistik di atas akan langsung bertambah secara otomatis.
+    </p>
+</div>
+
+<?php 
+// Memanggil file footer layout halaman untuk menutup tag pembungkus kanan
+include 'footer.php'; 
+?>

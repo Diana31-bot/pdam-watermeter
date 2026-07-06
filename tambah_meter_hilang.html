@@ -1,0 +1,116 @@
+<?php 
+include 'layout.php'; 
+
+// Proses Simpan Data Kehilangan ke Database
+if (isset($_POST['simpan'])) {
+    $no_meter        = mysqli_real_escape_string($koneksi, $_POST['no_meter']);
+    $nama_pelanggan  = mysqli_real_escape_string($koneksi, $_POST['nama_pelanggan']);
+    $alamat          = mysqli_real_escape_string($koneksi, $_POST['alamat']);
+    $no_hp           = mysqli_real_escape_string($koneksi, $_POST['no_hp']);
+    $tanggal_lapor   = mysqli_real_escape_string($koneksi, $_POST['tanggal_lapor']);
+    $keterangan      = mysqli_real_escape_string($koneksi, $_POST['keterangan']);
+    $petugas         = mysqli_real_escape_string($koneksi, $_POST['petugas']);
+    $status          = mysqli_real_escape_string($koneksi, $_POST['status']);
+
+    // Proses Folder Uploads Otomatis agar tidak Terjadi Error Alur Stream
+    $target_dir = "uploads/";
+    if (!is_dir($target_dir)) {
+        mkdir($target_dir, 0755, true);
+    }
+
+    $foto_name = $_FILES['foto_surat_hilang']['name'];
+    $foto_tmp  = $_FILES['foto_surat_hilang']['tmp_name'];
+    $foto_baru = ''; 
+    
+    if ($foto_name != '') {
+        $ekstensi_valid = ['jpg', 'jpeg', 'png'];
+        $ekstensi = strtolower(pathinfo($foto_name, PATHINFO_EXTENSION));
+        
+        if (in_array($ekstensi, $ekstensi_valid)) {
+            $foto_baru = time() . '_hilang_' . $foto_name;
+            move_uploaded_file($foto_tmp, $target_dir . $foto_baru);
+        } else {
+            echo "<script>alert('Format gambar surat harus JPG, JPEG, atau PNG!');</script>";
+        }
+    }
+
+    // Query Simpan (Pastikan nama tabel database Anda adalah 'meter_hilang')
+    $query = "INSERT INTO meter_hilang (no_meter, nama_pelanggan, alamat, no_hp, tanggal_lapor, keterangan, foto_surat_hilang, petugas, status) 
+              VALUES ('$no_meter', '$nama_pelanggan', '$alamat', '$no_hp', '$tanggal_lapor', '$keterangan', '$foto_baru', '$petugas', '$status')";
+    
+    if (mysqli_query($koneksi, $query)) {
+        echo "<script>alert('Data laporan kehilangan berhasil disimpan!'); window.location='meter_hilang.php';</script>";
+    } else {
+        echo "<script>alert('Gagal menyimpan data: " . mysqli_error($koneksi) . "');</script>";
+    }
+}
+?>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-dark m-0">Form Tambah Laporan Kehilangan</h3>
+    <a href="meter_hilang.php" class="btn btn-secondary btn-sm px-3 shadow-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Kembali
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm p-4 bg-white" style="border-radius: 15px;">
+    <form method="POST" action="" enctype="multipart/form-data" class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Nomor Meter</label>
+            <input type="text" name="no_meter" class="form-control" required placeholder="Masukkan nomor meter">
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Nama Pelanggan</label>
+            <input type="text" name="nama_pelanggan" class="form-control" required placeholder="Nama lengkap pelanggan">
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold text-secondary small">Alamat</label>
+            <textarea name="alamat" class="form-control" rows="2" required placeholder="Alamat lengkap lokasi kehilangan"></textarea>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">No HP</label>
+            <input type="text" name="no_hp" class="form-control" placeholder="Contoh: 081234567890">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Tanggal Laporan / Hilang</label>
+            <input type="date" name="tanggal_lapor" class="form-control" required value="<?= date('Y-m-d'); ?>">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Upload Foto / Berkas Surat Hilang</label>
+            <input type="file" name="foto_surat_hilang" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Petugas Pemeriksa</label>
+            <input type="text" name="petugas" class="form-control" required placeholder="Nama petugas lapangan">
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-bold text-secondary small">Kronologi / Keterangan Kehilangan</label>
+            <textarea name="keterangan" class="form-control" rows="3" placeholder="Tuliskan alasan atau kronologi singkat kehilangan barang..."></textarea>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-secondary small">Status Penanganan</label>
+            <select name="status" class="form-select" required>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Selesai">Selesai</option>
+            </select>
+        </div>
+
+        <div class="col-12 text-end mt-4">
+            <button type="reset" class="btn btn-light border px-4 me-2">Reset</button>
+            <button type="submit" name="simpan" class="btn btn-primary px-4" style="background: #0f4c81; border: none;">Simpan Laporan</button>
+        </div>
+    </form>
+</div>
+
+<?php 
+include 'footer.php'; 
+?>

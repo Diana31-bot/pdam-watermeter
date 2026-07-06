@@ -1,0 +1,110 @@
+<?php
+session_start();
+include 'koneksi.php'; 
+
+if (isset($_POST['login'])) {
+    $username = mysqli_real_escape_string($koneksi, $_POST['username']);
+    $password = $_POST['password'];
+
+    $result = mysqli_query($koneksi, "SELECT * FROM admin WHERE username = '$username'");
+    if (mysqli_num_rows($result) === 1) {
+        $row = mysqli_fetch_assoc($result);
+        
+        // Validasi ganda (Mendukung enkripsi password_hash dan teks biasa)
+        if (password_verify($password, $row['password']) || $password === $row['password']) {
+            $_SESSION['login'] = true;
+            header("Location: dashboard.php");
+            exit;
+        }
+    }
+    $error = true;
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - PUDAM Tirta Bina Labuhanbatu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #0d3b66;
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; font-family: 'Segoe UI', sans-serif;
+        }
+        
+        /* Efek Latar Belakang Air Bergelombang Premium (Water Ripple Art) */
+        .water-bg {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+            background: radial-gradient(circle at 50% 50%, #1d70b8 0%, #0f4c81 50%, #082c4d 100%);
+            z-index: 1;
+        }
+        .water-ripple {
+            position: absolute; top: 50%; left: 50%;
+            width: 150vw; height: 150vw;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 43% 40% 45% 40%;
+            transform: translate(-50%, -50%) rotate(0deg);
+            animation: rippleEffect 15s infinite linear;
+        }
+        .water-ripple:nth-child(2) {
+            border-radius: 40% 45% 40% 43%;
+            background: rgba(41, 182, 246, 0.04);
+            animation: rippleEffect 20s infinite linear reverse;
+        }
+        @keyframes rippleEffect {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.92); border: none; border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4); width: 390px; padding: 40px 30px; 
+            z-index: 10; backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="water-bg">
+        <div class="water-ripple"></div>
+        <div class="water-ripple"></div>
+    </div>
+
+    <div class="login-card text-center">
+        <div class="mb-3">
+            <img src="<?= rawurlencode('Logo PUDAM.jpeg'); ?>" alt="Logo PUDAM" style="height: 100px; width: auto; object-fit: contain;">
+        </div>
+        
+        <h5 class="fw-bold text-dark m-0">Sistem Informasi Water Meter</h5>
+        <p class="text-muted small mb-4">PUDAM Tirta Bina Labuhanbatu</p>
+        
+        <?php if (isset($error)) : ?>
+            <div class="alert alert-danger p-2 small"><i class="fa-solid fa-triangle-exclamation"></i> Username / Password salah!</div>
+        <?php endif; ?>
+
+        <form method="POST" class="text-start">
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-bold">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-user text-muted"></i></span>
+                    <input type="text" name="username" class="form-control bg-light border-start-0 ps-0" required placeholder="Masukkan Username" autocomplete="off">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-secondary small fw-bold">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                    <input type="password" name="password" class="form-control bg-light border-start-0 ps-0" required placeholder="Masukkan Password">
+                </div>
+            </div>
+            <button type="submit" name="login" class="btn btn-primary w-100 fw-bold py-2.5 shadow" style="background: linear-gradient(135deg, #0f4c81 0%, #1d70b8 100%); border: none;">
+                <i class="fa-solid fa-right-to-bracket me-2"></i> Masuk Sistem
+            </button>
+        </form>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+<?php
+session_start();
+// Jika sudah login, lempar ke dashboard. Jika belum, lempar ke login.php
+if (isset($_SESSION['login'])) {
+    header("Location: dashboard.php");
+} else {
+    header("Location: login.php");
+}
+exit;
+?>
